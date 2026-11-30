@@ -1,3 +1,5 @@
+import type { Terrain } from "./terrain";
+
 export type Weather = "sunny" | "cloudy" | "rainy";
 export type WorldObjectType = "tree" | "house";
 
@@ -26,4 +28,5 @@ export interface WorldState {
     lanternsGlowing: boolean;
     avatarActive: boolean;
     objects: WorldObject[];
+    terrain: Terrain;
 }

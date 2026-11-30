@@ -51,30 +51,46 @@ function drawHouse(
     rect(ctx, x + 6, y - 10, 4, 5, "#f5d77b");
 }
 
-function drawIsland(ctx: CanvasRenderingContext2D) {
-    // Pixelated floating island silhouette
-    ctx.fillStyle = "#73533c";
+function drawIsland(
+    ctx: CanvasRenderingContext2D,
+    world: WorldState
+) {
+    const { terrain } = world;
+
+    // Soil silhouette
+    ctx.fillStyle = "#73533c"
     ctx.beginPath();
-    ctx.moveTo(70, 151);
-    ctx.lineTo(410, 151);
-    ctx.lineTo(375, 178);
-    ctx.lineTo(345, 192);
-    ctx.lineTo(300, 211);
-    ctx.lineTo(250, 230);
-    ctx.lineTo(215, 222);
-    ctx.lineTo(165, 200);
-    ctx.lineTo(110, 183);
+
+    terrain.points.forEach((point, index) => {
+        if (index === 0) {
+            ctx.moveTo(point.x, point.y);
+        } else {
+            ctx.lineTo(point.x, point.y);
+        }
+    });
+
     ctx.closePath();
     ctx.fill();
 
-    // Grass platform
-    rect(ctx, 70, 140, 340, 15, "#4c9c63");
-    rect(ctx, 85, 135, 310, 7, "#74be77");
+    // Grass surface
+    rect(
+        ctx,
+        terrain.left,
+        terrain.surface - 10,
+        terrain.right - terrain.left,
+        15,
+        "#4c9c63"
+    );
 
-    // Soil highlights
-    rect(ctx, 135, 173, 32, 5, "#956b49");
-    rect(ctx, 280, 186, 24, 5, "#956b49");
-    rect(ctx, 225, 211, 18, 4, "#493b36");
+    // Grass highlight
+    rect(
+        ctx,
+        terrain.left + 8,
+        terrain.surface - 13,
+        terrain.right - terrain.left - 16,
+        5,
+        "#74be77"
+    )
 }
 
 export function renderWorld(
@@ -106,7 +122,7 @@ export function renderWorld(
         rect(ctx, x + 10, y - 7, 30, 10, "#e7f1f5");
     }
 
-    drawIsland(ctx);
+    drawIsland(ctx, world);
 
     // Deterministic tree positions
     const sortedObjects = [...world.objects].sort(

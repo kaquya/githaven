@@ -1,5 +1,6 @@
 import type { WorldObject } from "./types";
 import { createRandom, hashString } from "./random";
+import type { Terrain } from "./terrain";
 
 interface Point {
     x: number;
@@ -55,14 +56,30 @@ function isNearHouse(
 export function generateObjects(
     username: string,
     treeCount: number,
-    buildingCount: number
+    buildingCount: number,
+    terrain: Terrain
 ): WorldObject[] {
     const seed = hashString(username.toLowerCase());
     const random = createRandom(seed);
 
     const objects: WorldObject[] = [];
 
-    const houseSlots = shuffle(HOUSE_SLOTS, random);
+    const margin = 22;
+
+    const withinTerrain = (point: Point) => 
+        point.x >= terrain.left + margin &&
+        point.x <= terrain.right - margin;
+
+    const houseSlots = shuffle(
+        HOUSE_SLOTS.filter(withinTerrain),
+        random
+    )
+    
+    const treeSlots = shuffle(
+        TREE_SLOTS.filter(withinTerrain), 
+        random
+    );
+    let treeIndex = 0;
 
     for (let i = 0; i < Math.min(buildingCount, houseSlots.length); i++) {
         objects.push({
@@ -77,13 +94,10 @@ export function generateObjects(
     const houses = objects.filter(
         (object) => object.type === "house"
     );
-
-    const treeSlots = shuffle(TREE_SLOTS, random);
-    let treeIndex = 0;
-
+    
     for (const slot of treeSlots) {
         if (treeIndex >= treeCount) break
-        if (!isNearHouse(slot, houses)) continue;
+        if (isNearHouse(slot, houses)) continue;
 
         objects.push({
             id: `tree-${treeIndex}`,

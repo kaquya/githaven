@@ -1,6 +1,7 @@
 
 import type { GitHubStats, WorldState } from "./types";
 import { generateObjects } from "./placement";
+import { generateTerrain } from "./terrain";
 
 export function generateWorld(stats: GitHubStats): WorldState {
   const level = Math.min(
@@ -25,10 +26,13 @@ export function generateWorld(stats: GitHubStats): WorldState {
         ? "cloudy"
         : "rainy";
 
+  const terrain = generateTerrain(stats.username, level);
+
   const objects = generateObjects(
     stats.username,
     treeCount,
-    buildingCount
+    buildingCount,
+    terrain
   );
 
   return {
@@ -39,5 +43,6 @@ export function generateWorld(stats: GitHubStats): WorldState {
     lanternsGlowing: stats.currentStreak >= 3,
     avatarActive: stats.contributionsLast7Days >= 5,
     objects,
+    terrain,
   };
 }
